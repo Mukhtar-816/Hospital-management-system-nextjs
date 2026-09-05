@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 260" role="img" aria-labelledby="title desc">
+  <title id="title">MedCloud Hospital Management System</title>
+  <desc id="desc">A simple cloud and medical cross mark for the MedCloud hospital application.</desc>
+  <rect width="960" height="260" rx="32" fill="#102a43"/>
+  <circle cx="150" cy="130" r="78" fill="#2fb5a5"/>
+  <path d="M118 130h64M150 98v64" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+  <path d="M235 157c-22-7-34-27-30-49 4-25 25-42 50-42 13 0 25 5 34 14 12-18 32-29 54-29 36 0 65 29 65 65v2c25 2 44 22 44 47 0 27-22 49-49 49H250c-21 0-38-17-38-38 0-8 3-14 7-19Z" fill="#d9f4ee" opacity=".95"/>
+  <path d="M490 85h345M490 175h245" stroke="#2fb5a5" stroke-width="5" stroke-linecap="round"/>
+  <text x="490" y="133" fill="#fff" font-family="Arial, sans-serif" font-size="52" font-weight="700" letter-spacing="3">MEDCLOUD</text>
+  <text x="490" y="207" fill="#f5c15b" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="4">HOSPITAL MANAGEMENT</text>
+</svg>
