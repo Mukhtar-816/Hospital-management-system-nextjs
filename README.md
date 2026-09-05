@@ -8,8 +8,6 @@ A role-based hospital portal built with Next.js, TypeScript, PostgreSQL, and Tai
 
 </div>
 
-## Demo Video
-
 <!-- Replace the source below with the final project demonstration video when available. -->
 
 <video src="https://github.com/user-attachments/assets/86d105ab-91e1-4147-9d03-f8075714209d" controls autoplay loop muted width="100%"></video>
