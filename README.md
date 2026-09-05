@@ -1,121 +1,204 @@
-# MedCloud — Hospital Management System
+<div align="center">
 
-MedCloud is an enterprise-grade, high-fidelity Hospital Management System (HMS) built to handle real-world clinical complexity, data lifecycle enforcement, and strict referential integrity. Moving beyond simple CRUD applications, MedCloud implements a resilient architecture optimized for data security, data preservation, and transactional stability in high-stakes environments.
+<img src="public/medcloud-mark.svg" alt="MedCloud Hospital Management" width="760" />
 
----
+# MedCloud Hospital Management System
 
-## 📺 Project Resources
+A role-based hospital portal built with Next.js, TypeScript, PostgreSQL, and Tailwind CSS.
 
-* **Live Production Demo:** [https://hospital-managment-system-rosy.vercel.app/](https://hospital-managment-system-rosy.vercel.app/)
-* **Repository Link:** [https://github.com/Mukhtar-816/Hospital-Management-System-Nextjs](https://github.com/Mukhtar-816/Hospital-Management-System-Nextjs)
+</div>
 
----
+## Demo Video
 
-## 📺 Project Demo
+<!-- Replace the source below with the final project demonstration video when available. -->
 
 <video src="https://github.com/user-attachments/assets/86d105ab-91e1-4147-9d03-f8075714209d" controls autoplay loop muted width="100%"></video>
 
----
+> **Video placeholder:** This section is reserved for the project walkthrough and feature demonstration.
 
-## Architectural Overview
+The README header uses the custom SVG mark at [`public/medcloud-mark.svg`](public/medcloud-mark.svg).
 
-MedCloud balances strict relational data constraints with a high-interactivity frontend. The engineering core focuses heavily on system integrity, utilizing role-scoped access control, data lifespan mitigation, and atomic transaction layers.
+## What It Does
 
-### System Topography
-* **Frontend Architecture:** Next.js (App Router) utilizing Server Components for optimized data hydration and isolated Client Components for intensive operational dashboards.
-* **Style Engine:** Tailwind CSS utilizing native CSS variables for systemic transitions and decoupled application runtime configuration.
-* **Database Pipeline:** PostgreSQL managed through a connection-pooled architecture featuring a native transactional layer wrapper to guarantee operational atomicity.
-* **Development Standards:** Linted and formatted exclusively through Biome for high-performance static analysis, maintaining a zero-overhead build process.
+MedCloud gives each hospital role a focused workspace:
 
----
+| Role | Main capabilities |
+| --- | --- |
+| **Patient** | Dashboard, profile, appointments, appointment requests, medical records, notifications |
+| **Doctor** | Dashboard, appointments, patient interactions, profile, notifications |
+| **Receptionist** | Dashboard, patient management, appointments, requests, profile |
+| **Admin** | User management, dashboards, appointment statistics, system oversight |
 
-## Relational Schema Design & Data Sovereignty
+The app includes authentication, role-based route protection, appointment workflows, patient records, doctor search, notifications, and dashboard reporting.
 
-The system enforces a 13-table normalized relational schema explicitly designed around real-world legal and clinical constraints. Data lifecycle rules adapt strictly based on the administrative and security context of the user entity:
+## Stack
 
-* **Staff Domain Mitigation:** Security is treated as an absolute priority. When a medical staff or clinical profile is deactivated, database policies enforce an immediate cascading purge (`CASCADE`) of active access credentials to isolate system entry points.
-* **Patient Record Continuity:** Clinical data history is bound to strict medical retention mandates. If a patient profile account is terminated, historical clinical files, transactions, and medication logs are explicitly preserved (`SET NULL` / historical persistence tracking). Data remains intact to mitigate long-term liability and safety risks.
+- Next.js `16.2.4` with the App Router
+- React `19.2.4` and TypeScript
+- PostgreSQL through the `pg` package
+- JWT-based authentication with secure cookies
+- Tailwind CSS 4
+- Leaflet and React Leaflet for map input
+- Recharts for dashboard charts
+- Framer Motion for UI animation
+- Biome for formatting and linting
 
-### Core Entity Outline
+## Database Design
 
-| Entity Schema | Operational Vector | Core Attribute Metrics |
-| :--- | :--- | :--- |
-| **Users** | System Authentication | `userId (UUID)`, `userEmail (Unique)`, `userPassword (Bcrypt)`, `userName` |
-| **Patient** | Clinical Records Matrix | `patientNumber (BIGSERIAL)`, `address`, `gender`, `userId (FK)` |
-| **Doctor** | Resource Routing Module | `specialization`, `status (active/busy)`, `userId (FK)` |
-| **AppointmentRequest** | Clinical Triage Pipeline | `symptoms`, `preferredTime`, `priority`, `status (pending/approved)` |
-| **Appointment** | Core Operations Engine | `startTime`, `endTime`, `type (walk-in/online)`, `doctorId (FK)` |
-| **Interaction** | Encounter Logs | `notes`, `receptionistId (FK)`, `appointmentId (FK)` |
-| **Prescription** | Output / Outcome Metrics | `medicationId`, `medicine`, `frequency`, `instructions` |
+This project is centered around a PostgreSQL relational database. The ERD below shows the main entities and their relationships:
 
----
+<p align="center">
+	<img src="ERD/diagram-export-5-11-2026-10_26_46-AM.png" alt="MedCloud hospital management system entity relationship diagram" width="100%" />
+</p>
 
-## Key Engineering Implementation Details
+The schema connects:
 
-### 1. Atomic Transaction Execution (`withTransaction`)
-To prevent data corruption, multi-table operations—such as user onboarding where records must simultaneously populate `Users`, `UserRole`, and corresponding relational clinical profiles—are executed within a custom PostgreSQL transaction wrapper. Failure at any junction initiates a full rollback, ensuring a zero-orphan-record policy.
+- Users to roles and permissions through `UserRole` and `RolePermission`
+- Patients, doctors, and receptionists to user accounts
+- Appointment requests to patients and receptionists
+- Appointments to patients, doctors, receptionists, and requests
+- Clinical interactions to appointments
+- Prescriptions and diagnoses to clinical interactions
+- Notifications to user accounts
 
-### 2. State-Machine Driven Triage Matrix (`AppointmentModal`)
-The guided scheduling dashboard handles real-time verification vectors without overlapping states:
-* **Doctor Availability Filter:** Direct timestamp interception queries the database to match specialization requirements against active/busy allocation tables to prevent double-bookings.
-* **Debounced Patient Profiling:** Real-time lookup validation checks for pre-existing medical files on keystroke down-time, neutralizing duplicate data creation.
+SQL schema files are kept in `src/scripts/` and are applied in the setup steps below.
 
-### 3. Edge-Compatible Security Framework (RBAC Middleware)
-* **JWT Protocol:** Lightweight, edge-runtime authentication powered by `jose`, passing tokens through secure HTTP-only cookies to defend against Cross-Site Scripting (XSS).
-* **Granular Scoping:** Custom permission middleware shifts authentication evaluation from generic role strings to itemized actions (e.g., evaluating explicitly for `patient.read` or `profile.update`). 
-* **Universal Administrative Bypass:** Explicit architectural layout allowing universal validation fallback profiles reserved exclusively for the system `admin`.
+## Run Locally
 
-### 4. Precision Geospatial Triage
-* **Geospatial Coordinates Tracking:** Integrated with interactive mapping (Leaflet) to capture real-time spatial indicators from patients. Locations are committed to PostgreSQL as exact coordinate metrics, establishing a foundation for automated, proximity-based emergency triage routing.
+### Requirements
 
----
+- Node.js with npm
+- PostgreSQL
+- A database created for the application
 
-## Technology Stack
+### Install
 
-* **Core Framework:** Next.js 15 (App Router, Server Actions)
-* **Language Engine:** TypeScript
-* **Database Engine:** PostgreSQL (Native PG Connection Pool)
-* **State & Animation Engine:** Framer Motion (Staggered sequential analytics dashboard entries)
-* **Styling Framework:** Tailwind CSS
-* **Code Quality Optimization:** Biome
-
----
-
-## Getting Started
-
-### Prerequisites
-* Node.js (Latest Long-Term Support version recommended)
-* A local or cloud-hosted instance of PostgreSQL
-
-### Installation Pipeline
-
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/Mukhtar-816/Hospital-Management-System-Nextjs.git](https://github.com/Mukhtar-816/Hospital-Management-System-Nextjs.git)
-   cd Hospital-Management-System-Nextjs
-Install dependencies via your preferred package manager:
-
-Bash
+```bash
+git clone https://github.com/mukhtar-x/Hospital-Management-System-Nextjs-2026.git
+cd Hospital-Management-System-Nextjs-2026
 npm install
-# or
-pnpm install
-Configure Environment Variables:
-Create a .env.local file in the root subdirectory and supply your system configurations:
+```
 
-Code snippet
+### Configure environment variables
+
+Create `.env.local` in the project root:
+
+```env
 DATABASE_URL=postgresql://username:password@localhost:5432/medcloud
-JWT_SECRET=your_high_entropy_jwt_secret_key
+JWT_SECRET=replace_with_a_long_random_secret
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-Initialize Database Schema:
-Import your structural definitions into your database engine:
+```
 
-Bash
-psql -d medcloud -f src/db/tables.sql
-psql -d medcloud -f src/db/keysandconstraints.sql
-Execute Development Server:
+Do not commit `.env.local` or real credentials.
 
-Bash
+### Initialize PostgreSQL
+
+Run the SQL scripts in this order:
+
+```bash
+psql "$DATABASE_URL" -f src/scripts/tables.sql
+psql "$DATABASE_URL" -f src/scripts/keysandconstraints.sql
+psql "$DATABASE_URL" -f src/scripts/definedValues.sql
+psql "$DATABASE_URL" -f src/scripts/triggers.sql
+```
+
+### Start the app
+
+```bash
 npm run dev
-# or
-pnpm dev
-Open http://localhost:3000 inside your web browser to examine the application environment.
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Available Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Start the production server |
+| `npm run lint` | Check the project with Biome |
+| `npm run format` | Format files with Biome |
+
+## Main Routes
+
+```text
+/                         Landing page
+/login                    Login
+/register                 Patient registration
+/patient/dashboard        Patient dashboard
+/doctor/dashboard         Doctor dashboard
+/receptionist/dashboard   Receptionist dashboard
+/admin/dashboard          Admin dashboard
+/notifications            Notifications
+/unauthorized             Access-denied page
+```
+
+API endpoints are organized under `src/app/api/` by authentication, users, patients, doctors, receptionists, appointments, requests, and notifications.
+
+## Project Structure
+
+```text
+Hospital-Management-System-Nextjs-2026/
+├── public/
+│   └── medcloud-mark.svg       # Project mark used by this README
+├── ERD/
+│   └── diagram-export-5-11-2026-10_26_46-AM.png # Database ERD
+├── src/
+│   ├── app/                    # Pages, layouts, and API routes
+│   │   ├── admin/
+│   │   ├── doctor/
+│   │   ├── patient/
+│   │   ├── receptionist/
+│   │   └── api/
+│   ├── components/             # Shared UI and dashboard components
+│   ├── lib/                    # Auth, database, services, logging, utilities
+│   ├── scripts/                # PostgreSQL schema and seed SQL
+│   └── proxy.ts                # Request protection and role checks
+├── next.config.ts
+├── package.json
+├── tsconfig.json
+└── biome.json
+```
+
+## Database and Security Notes
+
+- PostgreSQL access is managed through a shared connection pool in `src/lib/db.ts`.
+- Multi-step writes use a transaction helper with commit and rollback handling.
+- Passwords are intended to be hashed before storage.
+- JWT authentication uses the `JWT_SECRET` environment variable.
+- Keep database credentials and secrets outside source control.
+- This project is for development and educational use; review authorization and deployment settings before production use.
+
+## Troubleshooting
+
+**Database connection errors**
+
+Check `DATABASE_URL`, confirm PostgreSQL is running, and verify the schema scripts were applied.
+
+**Authentication errors**
+
+Set a stable `JWT_SECRET` in `.env.local` and restart the development server after changing environment variables.
+
+**Map or image issues**
+
+Confirm the browser can load assets from `public/` and that the application is running through the Next.js dev server.
+
+**Build or lint failures**
+
+Run:
+
+```bash
+npm run lint
+npm run build
+```
+
+Then fix the first reported error before investigating later messages.
+
+## Project Context
+
+This is my **Semester 4 project from 2026**: a full-stack Hospital Management System rebuilt with Next.js. It extends the earlier console-oriented hospital management work into a browser-based, role-aware system.
+
+## License
+
+No license file is currently included. Add an appropriate license before distributing the project.
